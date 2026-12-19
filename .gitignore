@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Auto-downloaded MediaPipe model (~7.8 MB)
+assets/hand_landmarker.task
+
+# Generated runtime outputs
+outputs/*.png
+outputs/recognized_text.txt
+
+# OS metadata
+.DS_Store
+Thumbs.db
