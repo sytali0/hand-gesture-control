@@ -1,21 +1,31 @@
-# El Hareketleriyle Ekran Kontrolü ve Havada Yazı (OCR)
+<a id="top"></a>
 
-Web kamerası üzerinden gerçek zamanlı el algılama ve 21 eklem noktası takibi yapan; havada yazı yazıp yazıyı metne çeviren (**OCR**), ekran/fare kontrolü sağlayan, dosya/klasör açabilen, Windows ses seviyesini yöneten ve büyütme/küçültme (**Zoom**) yapabilen Python bilgisayarlı görü uygulaması.
+# Hand Gesture Screen Control & Air-Writing (OCR)
 
-## Öne Çıkan Özellikler
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?logo=opencv&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Tasks%20API-0F9D58)
+![OCR](https://img.shields.io/badge/OCR-RapidOCR%20ONNX-FF6F00)
+![Platform](https://img.shields.io/badge/OS-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)
 
-- **Gerçek Zamanlı El Takibi:** Python 3.12 uyumlu modern **MediaPipe Tasks API (`HandLandmarker`, `RunningMode.VIDEO`)** ile 1–2 el iskelet takibi.
-- **Havada Yazı Yazma & İz Çıkarma (`YAZI` Modu):** İşaret parmağının ucunu yumuşatarak parlak (glow efektli) iz bırakma, renk seçimi, silgi, geri alma (`undo`), tahta temizleme ve PNG kayıt.
-- **Yazıyı Metne Çevirme (OCR):** **`rapidocr-onnxruntime`** ile havada yazılan çizgileri asenkron olarak metne dönüştürür, ekranda gösterir, Unicode-güvenli biçimde Windows panosuna kopyalar ve `outputs/recognized_text.txt` dosyasına kaydeder.
-- **Ekran ve Dosya Yönetimi (`EKRAN` Modu):** Windows DPI farkındalıklı fare imleci, sol tık, **çift tıkla dosya/klasör açma**, sağ tık ve sayfa kaydırma (`scroll`).
-- **Ses ve Yakınlaştırma Kontrolü (`SES & ZOOM` Modu):** **`pycaw`** ile canlı Windows ana ses düzeyi (`%0–%100`), sesi kapat/aç (`Mute/Unmute`), çift el veya tek el ile büyütme/küçültme (`Ctrl + Scroll`).
-- **Çakışmasız Mod Sistemi & Güvenlik:** Kritik işlemler (mod değişimi, tahta temizleme, sesi kapatma, OCR başlatma) yanlış tetiklenmeyi önleyen **basılı tutma onay halkası (hold-to-confirm)** ile korunur.
+> 🇬🇧 **English** | [🇹🇷 Türkçe](#-türkçe)
 
-## Gereksinimler ve Kurulum
+A real-time Python computer vision application that tracks 21 hand landmarks from a webcam to enable **air-writing converted to text (OCR)**, **cursor/screen control**, **file & folder launching**, **Windows master volume management**, and **zoom control**.
 
-- **İşletim Sistemi:** Windows 10 / 11 *(Windows Core Audio / `pycaw` ve DPI farkındalığı nedeniyle)*
+## Key Features
+
+- **Real-Time Hand Tracking:** Tracks 1–2 hands using the Python 3.12-compatible **MediaPipe Tasks API (`HandLandmarker`, `RunningMode.VIDEO`)**.
+- **Air-Writing Canvas (`DRAW` / `YAZI` Mode):** Smoothed index-fingertip drawing with a glow trail, color picker (5 colors), eraser, undo, clear board, and PNG export.
+- **Handwriting to Text (OCR):** Asynchronously converts air-drawn strokes to text via **`rapidocr-onnxruntime`**, displays the result in the HUD, copies it (Unicode-safe) to the Windows clipboard, and appends it to `outputs/recognized_text.txt`.
+- **Screen & File Control (`CONTROL` / `EKRAN` Mode):** Windows DPI-aware mouse cursor movement, left click, **double-click to open files/folders**, right click, and vertical scrolling.
+- **Volume & Zoom Control (`MEDIA` / `SES & ZOOM` Mode):** Live Windows master volume (`0%–100%`) and mute toggle via **`pycaw`**, plus two-hand or single-hand zoom (`Ctrl + Scroll`).
+- **Conflict-Free Modes & Safety:** Critical actions (mode switch, board clear, mute toggle, OCR trigger) use **hold-to-confirm rings** to prevent accidental activation.
+
+## Requirements & Installation
+
+- **OS:** Windows 10 / 11 *(required for Windows Core Audio / `pycaw` and DPI awareness)*
 - **Python:** 3.12+
-- **Donanım:** Dahili veya harici web kamerası
+- **Hardware:** Built-in or USB webcam
 
 ```powershell
 git clone https://github.com/sytali0/hand-gesture-control.git
@@ -25,116 +35,139 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-> **Not:** `assets/hand_landmarker.task` MediaPipe el algılama modeli (~7.8 MB) ilk çalıştırmada otomatik olarak indirilir. `rapidocr-onnxruntime` modelleri de ilk OCR çalıştırmasında yerel olarak önbelleğe alınır.
+> **Note:** The MediaPipe hand model `assets/hand_landmarker.task` (~7.8 MB) is downloaded automatically on first run. `rapidocr-onnxruntime` models are also cached locally during the first OCR pass.
 
-## Çalıştırma
+## Usage
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-### İsteğe Bağlı Komut Satırı Parametreleri
+### Optional CLI Flags
 
-| Parametre | Açıklama |
-|---|---|
-| `--camera 1` | Farklı bir kamera indeksi seçer (varsayılan: `0`) |
-| `--width 1280 --height 720` | Kamera çözünürlüğünü belirler |
-| `--mode control \| draw \| media` | Uygulamayı seçilen modda başlatır (varsayılan: `control`) |
-| `--no-os-control` | Gerçek fare, ses ve zoom kontrolünü kapatarak güvenli önizleme sağlar |
-| `--self-test` | Kamera açmadan MediaPipe, RapidOCR, VolumeController ve HUD bileşenlerini test eder |
+| Flag | Description |
+| :--- | :--- |
+| `--camera 1` | Select camera index (default: `0`) |
+| `--width 1280 --height 720` | Set webcam capture resolution |
+| `--mode control \| draw \| media` | Start directly in the specified mode (default: `control`) |
+| `--no-os-control` | Disable real mouse, volume, and zoom actions for safe preview |
+| `--self-test` | Verify MediaPipe, RapidOCR, VolumeController, and HUD without opening the camera |
 
----
+## Gesture Guide
 
-## Hangi El Hareketi Ne Yapar?
+The app separates interactions into **3 modes** (`EKRAN` / Screen, `YAZI` / Draw, `SES & ZOOM` / Media) plus a safety pause state (`DURAKLATILDI`).
 
-Uygulama, aynı parmak hareketinin çakışmaması için **3 ayrı mod** (`EKRAN`, `YAZI`, `SES & ZOOM`) ve bir güvenlik durumu (`DURAKLATILDI`) kullanır.
+### Global Gestures
+| Gesture | Action | Timing |
+| :--- | :--- | :--- |
+| **Touch top HUD mode buttons** *(index or two fingers)* | Switch directly between modes | `0.65 s` hover/dwell |
+| **4 fingers open** *(thumb folded)* | Cycle to next mode (`EKRAN → YAZI → SES & ZOOM`) | **`0.9 s`** hold-to-confirm |
 
-### Genel Hareketler (Tüm Modlarda)
+### Mode 1 — `EKRAN` (Screen & File Control)
+| Gesture | Action | Details |
+| :--- | :--- | :--- |
+| **Index finger up only** | Move cursor | Adaptive velocity smoothing + DPI-aware mapping |
+| **Thumb + Index pinch** | Left click | `0.35 s` debounce |
+| **Thumb + Middle pinch** | **Double click (open file/folder)** | `0.75 s` cooldown |
+| **Thumb + Ring pinch** | Right click | `0.60 s` cooldown |
+| **Index + Middle up + vertical move** | Scroll page | Proportional vertical scrolling |
 
-| El Hareketi | İşlev | Not / Süre |
-|---|---|---|
-| **Üst HUD mod butonlarına dokunma** *(işaret veya iki parmak ile)* | `EKRAN` / `YAZI` / `SES & ZOOM` moduna geçiş | `0.65 sn` buton bekleme |
-| **4 parmak açık** *(başparmak kapalı)* | Sıradaki moda geçiş (`EKRAN → YAZI → SES & ZOOM`) | **`0.9 sn`** basılı tutma (onay halkası) |
+### Mode 2 — `YAZI` (Air-Writing & OCR)
+| Gesture | Action | Details |
+| :--- | :--- | :--- |
+| **Index finger up only** | Draw / write in the air | Smoothed glow stroke |
+| **Index + Middle up** *(or touch toolbar)* | Lift pen / select tool | Toolbar: **5 colors, Eraser, Undo, Clear, OCR, Save PNG** |
+| **5 fingers open** | Clear entire canvas | **`1.0 s`** hold-to-confirm |
+| **Thumb up** | **Trigger OCR** | **`0.85 s`** hold-to-confirm; copies to clipboard & saves text |
 
-### Mod 1 — `EKRAN` (Ekran ve Dosya Yönetimi)
+### Mode 3 — `SES & ZOOM` (Volume & Zoom)
+| Gesture | Action | Details |
+| :--- | :--- | :--- |
+| **One hand: Thumb ↔ Index distance** | Master volume (**`0%–100%`**) | Live continuous adjustment |
+| **One hand: Fist** | Mute / Unmute | **`0.8 s`** hold-to-confirm |
+| **Two hands: distance between index tips** | **Zoom In / Out (`Ctrl + Scroll`)** | Apart = zoom in (`+`), closer = zoom out (`-`) |
+| **One hand fallback: Index + Pinky (`ROCK`) + vertical move** | Zoom In / Out | Up = zoom in, down = zoom out |
 
-| El Hareketi | İşlev | Teknik Detay |
-|---|---|---|
-| **Sadece işaret parmağı yukarı** | Fare imlecini hareket ettir | Aktif kamera çerçevesi → ekran çözünürlüğü (adaptif yumuşatma + DPI uyumlu) |
-| **Başparmak + İşaret kıstırma** | Sol tık | `0.35 sn` debounce |
-| **Başparmak + Orta kıstırma** | **Çift tık (dosya / klasör açma)** | `0.75 sn` cooldown |
-| **Başparmak + Yüzük kıstırma** | Sağ tık | `0.60 sn` cooldown |
-| **İşaret + Orta yukarı + dikey hareket** | Sayfa kaydırma (Scroll) | Yukarı/aşağı hareketle orantılı kaydırma |
+## Keyboard Shortcuts
 
-### Mod 2 — `YAZI` (Havada Yazı, İz Çıkarma ve OCR)
+| Key | Action |
+| :--- | :--- |
+| `1` / `2` / `3` | Switch to `EKRAN` / `YAZI` / `SES & ZOOM` |
+| `SPACE` | Pause / Resume control |
+| `T` | Run OCR on canvas |
+| `C` / `Z` / `S` | Clear / Undo / Save PNG to `outputs/` |
+| `M` | Toggle Mute / Unmute |
+| `Q` or `ESC` | Safe exit |
 
-| El Hareketi | İşlev | Teknik Detay |
-|---|---|---|
-| **Sadece işaret parmağı yukarı** | Havada yazı yaz / iz bırak | Yumuşatılmış, glow efektli kesintisiz çizgi |
-| **İşaret + Orta parmak yukarı** *(veya üst araç çubuğuna dokunma)* | Kalemi kaldır / araç seç | İz bırakmadan gezinme; üst çubuktan **5 renk, `SİLGİ`, `GERİ AL`, `TEMİZLE`, `OKU` (OCR), `KAYDET`** seçimi |
-| **5 parmak açık** | Tahtayı tamamen temizle | **`1.0 sn`** basılı tutma (onay halkası) |
-| **Başparmak yukarı** | **OCR — Havadaki yazıyı metne çevir** | **`0.85 sn`** basılı tutma; metni HUD'da gösterir, panoya kopyalar ve `outputs/recognized_text.txt` dosyasına ekler |
-
-### Mod 3 — `SES & ZOOM` (Ses ve Yakınlaştırma Kontrolü)
-
-| El Hareketi | İşlev | Teknik Detay |
-|---|---|---|
-| **Tek el: Başparmak ↔ İşaret mesafesi** *(orta, yüzük, serçe kapalı)* | Windows ana ses seviyesi (**`%0–%100`**) | İki parmağı açıp yaklaştırarak canlı ses ayarı |
-| **Tek el: Yumruk** | Sesi kapat / aç (**Mute / Unmute**) | **`0.8 sn`** basılı tutma (onay halkası) |
-| **Çift el: İki elin işaret parmağı uçları arası mesafe** | **Büyütme / Küçültme (Zoom In / Out)** | İki eli uzaklaştır = büyüt (`+`), yaklaştır = küçült (`-`) (`Ctrl + Scroll`) |
-| **Tek el yedek: İşaret + Serçe yukarı (`ROCK`) + dikey hareket** | Tek elle Zoom In / Out | Yukarı hareket büyütür (`+`), aşağı hareket küçültür (`-`) |
-
----
-
-## Klavye Kısayolları
-
-| Tuş | İşlev |
-|---|---|
-| `1` | `EKRAN` moduna geç |
-| `2` | `YAZI` moduna geç |
-| `3` | `SES & ZOOM` moduna geç |
-| `SPACE` | Kontrolü duraklat / devam ettir (`DURAKLATILDI`) |
-| `T` | Havadaki yazıyı OCR ile metne çevir |
-| `C` | Çizim tahtasını temizle |
-| `Z` | Son çizgiyi geri al (Undo) |
-| `S` | Çizimi `outputs/` klasörüne PNG olarak kaydet |
-| `M` | Sesi kapat / aç (Mute / Unmute) |
-| `Q` veya `ESC` | Güvenli çıkış |
-
-## Proje Yapısı
+## Project Structure
 
 ```text
 hand-gesture-control/
-├── main.py                      # Giriş noktası, CLI argümanları ve ana kamera döngüsü
-├── config.py                    # Eşik değerleri, cooldown süreleri, renkler ve düzen ayarları
-├── requirements.txt             # Python bağımlılıkları
-├── assets/                      # hand_landmarker.task (ilk çalıştırmada otomatik indirilir)
-├── outputs/                     # Kaydedilen PNG çizimler ve recognized_text.txt
+├── main.py                      # Entry point, CLI arguments, and main camera loop
+├── config.py                    # Thresholds, cooldowns, colors, and layout settings
+├── requirements.txt             # Python dependencies
+├── assets/                      # hand_landmarker.task (auto-downloaded on first run)
+├── outputs/                     # Saved PNG drawings and recognized_text.txt
 ├── src/
-│   ├── hand_tracker.py          # MediaPipe Tasks HandLandmarker (VIDEO modu) & iskelet çizimi
-│   ├── gesture_recognizer.py    # 21 eklemden parmak/kıstırma algılama & GestureStabilizer
-│   ├── smoothing.py             # Hıza duyarlı adaptif 2D ve skaler yumuşatma filtreleri
-│   ├── air_canvas.py            # Havada yazı katmanı, glow, undo, PNG ve OCR ön işleme
-│   ├── ocr_engine.py            # Asenkron RapidOCR motoru & Windows Unicode pano kopyalama
-│   ├── screen_controller.py     # DPI uyumlu imleç, tık, çift tık, scroll ve Ctrl+Scroll zoom
-│   ├── volume_controller.py     # PyCaw Windows ses & Mute kontrolü
-│   ├── mode_manager.py          # Mod geçişleri, hold-to-confirm ve sanal buton mantığı
-│   └── hud_renderer.py          # Pillow + Segoe UI Türkçe HUD ve göstergeler
-└── tests/                       # Otomatik birim ve OCR entegrasyon testleri
+│   ├── hand_tracker.py          # MediaPipe Tasks HandLandmarker (VIDEO mode) & skeleton drawing
+│   ├── gesture_recognizer.py    # 21-landmark finger/pinch detection & GestureStabilizer
+│   ├── smoothing.py             # Velocity-adaptive 2D and scalar smoothing filters
+│   ├── air_canvas.py            # Air-writing layer, glow, undo, PNG & OCR preprocessing
+│   ├── ocr_engine.py            # Async RapidOCR engine & Unicode Windows clipboard copy
+│   ├── screen_controller.py     # DPI-aware cursor, click, double-click, scroll & zoom
+│   ├── volume_controller.py     # PyCaw Windows volume & mute control
+│   ├── mode_manager.py          # Mode transitions, hold-to-confirm & virtual button logic
+│   └── hud_renderer.py          # Pillow + Segoe UI Turkish HUD & indicators
+└── tests/                       # Automated unit and OCR integration tests
 ```
 
-## Doğrulama ve Testler
+## Verification & Tests
 
 ```powershell
-# Otomatik birim ve RapidOCR entegrasyon testleri
 .\.venv\Scripts\python.exe -m pytest -v
-
-# Kamera açmadan bileşen sağlık kontrolü
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-## Güvenlik ve İpuçları
+## Safety Notes
+- Hand distances are **scale-normalized** by wrist-to-middle-MCP length, keeping pinch and volume thresholds consistent across camera distances.
+- Press **`SPACE`** or move the cursor to the top-left corner (`PyAutoGUI` fail-safe) to halt control immediately.
+- Zoom (`Ctrl + Scroll`) runs inside `try/finally` so the `Ctrl` key is never left stuck.
 
-- El mesafesi ölçümleri bilek–orta parmak kökü uzunluğuna göre **ölçek-normalize** edilir; kameraya yaklaşıp uzaklaşsanız da kıstırma ve ses eşikleri tutarlı kalır.
+---
+
+## 🇹🇷 Türkçe
+
+[⬆️ Back to English / İngilizce'ye Dön](#top)
+
+Web kamerası üzerinden gerçek zamanlı el algılama ve 21 eklem noktası takibi yapan; havada yazı yazıp yazıyı metne çeviren (**OCR**), ekran/fare kontrolü sağlayan, dosya/klasör açabilen, Windows ses seviyesini yöneten ve büyütme/küçültme (**Zoom**) yapabilen Python bilgisayarlı görü uygulaması.
+
+### Öne Çıkan Özellikler
+- **Gerçek Zamanlı El Takibi:** Python 3.12 uyumlu modern **MediaPipe Tasks API (`HandLandmarker`, `RunningMode.VIDEO`)** ile 1–2 el iskelet takibi.
+- **Havada Yazı Yazma & İz Çıkarma (`YAZI` Modu):** İşaret parmağının ucunu yumuşatarak parlak (glow efektli) iz bırakma, renk seçimi, silgi, geri alma (`undo`), tahta temizleme ve PNG kayıt.
+- **Yazıyı Metne Çevirme (OCR):** **`rapidocr-onnxruntime`** ile havada yazılan çizgileri asenkron olarak metne dönüştürür, ekranda gösterir, Unicode-güvenli biçimde Windows panosuna kopyalar ve `outputs/recognized_text.txt` dosyasına kaydeder.
+- **Ekran ve Dosya Yönetimi (`EKRAN` Modu):** Windows DPI farkındalıklı fare imleci, sol tık, **çift tıkla dosya/klasör açma**, sağ tık ve sayfa kaydırma (`scroll`).
+- **Ses ve Yakınlaştırma Kontrolü (`SES & ZOOM` Modu):** **`pycaw`** ile canlı Windows ana ses düzeyi (`%0–%100`), sesi kapat/aç (`Mute/Unmute`), çift el veya tek el ile büyütme/küçültme (`Ctrl + Scroll`).
+- **Çakışmasız Mod Sistemi & Güvenlik:** Kritik işlemler (mod değişimi, tahta temizleme, sesi kapatma, OCR başlatma) yanlış tetiklenmeyi önleyen **basılı tutma onay halkası (hold-to-confirm)** ile korunur.
+
+### Kurulum ve Çalıştırma
+```powershell
+git clone https://github.com/sytali0/hand-gesture-control.git
+cd hand-gesture-control
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
+
+- İsteğe bağlı parametreler: `--camera 1`, `--width 1280 --height 720`, `--mode control|draw|media`, `--no-os-control`, `--self-test`.
+- Testler: `.\.venv\Scripts\python.exe -m pytest -v` ve `.\.venv\Scripts\python.exe main.py --self-test`.
+
+### Mod Özeti ve Klavye Kısayolları
+- **`EKRAN` Modu:** Sadece işaret = imleç · Baş+İşaret kıstırma = sol tık · Baş+Orta = çift tık (dosya açma) · Baş+Yüzük = sağ tık · İşaret+Orta dikey = kaydırma.
+- **`YAZI` Modu:** Sadece işaret = havada çiz · İşaret+Orta = kalemi kaldır / araç seç (5 renk, `SİLGİ`, `GERİ AL`, `TEMİZLE`, `OKU`, `KAYDET`) · 5 parmak (`1.0 sn`) = temizle · Başparmak yukarı (`0.85 sn`) = OCR.
+- **`SES & ZOOM` Modu:** Tek el Baş↔İşaret = ses (`%0–%100`) · Yumruk (`0.8 sn`) = sessize al/aç · Çift el işaret mesafesi veya `ROCK` hareketi = Zoom (`Ctrl + Scroll`).
+- **Genel:** `4 parmak açık` (`0.9 sn`) = sonraki mod · **Kısayollar:** `1/2/3` mod · `SPACE` duraklat · `T` OCR · `C` temizle · `Z` geri al · `S` kaydet · `M` sessiz · `Q/ESC` çıkış.
+
+### Güvenlik ve İpuçları
+- El mesafesi ölçümleri bilek–orta parmak kökü uzunluğuna göre **ölçek-normalize** edilir.
 - İmleç kontrolünü anında durdurmak için **`SPACE`** tuşunu veya `PyAutoGUI` fail-safe (imleci sol üst köşeye götürme) özelliğini kullanabilirsiniz.
 - Zoom işlemi (`Ctrl + Scroll`) her zaman `try/finally` bloğunda çalışır; `Ctrl` tuşu hiçbir koşulda basılı kalmaz.
